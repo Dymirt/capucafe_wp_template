@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+umask 077
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 BASE="$HOME/deploy/capucafe"
 DOMAIN="$HOME/domains/capuccinocafe.pl"
@@ -35,7 +36,13 @@ if [[ -f "$RESTORED/.release-sha" ]]; then
 else
   git -C "$RESTORED" rev-parse HEAD > "$BASE/current-sha"
 fi
-response="$BASE/health-rollback-$(date -u +%Y%m%dT%H%M%SZ).html"
-curl --fail --silent --show-error --location --max-time 60 "https://capuccinocafe.pl/?capucafe_rollback=$(date +%s)" > "$response"
-php82 "$BASE/validate-response.php" "$response"
+if [[ "$RESTORED" == "$RELEASES/"* ]]; then
+  bash "$BASE/check-release.sh" "${RESTORED##*/}"
+else
+  # The original pre-deployment checkout has no release identifier.
+  response=$(mktemp "$BASE/health.XXXXXXXX")
+  trap 'rm -f -- "$response"' EXIT
+  curl --fail --silent --show-error --location --max-time 60 "https://capuccinocafe.pl/?capucafe_rollback=$(date +%s)" > "$response"
+  php82 "$BASE/validate-response.php" "$response"
+fi
 echo "Restored: $PREVIOUS"

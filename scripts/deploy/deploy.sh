@@ -40,6 +40,8 @@ php82 -d "open_basedir=$DOMAIN:/tmp:/usr/share:/usr/local/share:/dev" -r '
         if (!is_readable($argv[1] . "/" . $file)) exit(1);
     }
 ' "$RELEASE"
+# Verify the installed bootstrap before switching away from a working release.
+[[ -r "$WP_ROOT/wp-content/mu-plugins/capucafe-release.php" && -r "$BASE/check-release.sh" ]]
 PREVIOUS=''
 FIRST_BACKUP=''
 SWITCHED=0
@@ -54,6 +56,7 @@ restore_previous() {
     else
       ln -s "$PREVIOUS" "$LIVE.rollback"
       php82 -r 'if (!rename($argv[1], $argv[2])) exit(1);' "$LIVE.rollback" "$LIVE"
+      bash "$BASE/check-release.sh" "${PREVIOUS##*/}"
     fi
   elif [[ "$code" != 0 && -n "$FIRST_BACKUP" && ! -e "$LIVE" ]]; then
     mv "$FIRST_BACKUP" "$LIVE"
@@ -80,15 +83,7 @@ ln -s "$RELEASE" "$NEXT"
 if [[ -n "$FIRST_BACKUP" ]]; then mv "$LIVE" "$FIRST_BACKUP"; fi
 php82 -r 'if (!rename($argv[1], $argv[2])) exit(1);' "$NEXT" "$LIVE"
 SWITCHED=1
-# Check the active theme and origin HTTP, bypassing stale intermediate caches.
-[[ "$(wp --path="$WP_ROOT" --skip-plugins --skip-themes option get stylesheet)" == capucafe_wp_template ]]
-for page in home shop; do
-  path='/'; [[ "$page" != shop ]] || path='/sklep/'
-  response="$BASE/health-$STAMP-$page.html"
-  curl --fail --silent --show-error --location --retry 2 --max-time 60 "https://capuccinocafe.pl$path?capucafe_deploy=$SHA-$STAMP" > "$response"
-  php82 "$BASE/validate-response.php" "$response"
-done
-curl --fail --silent --show-error --location --max-time 30 "https://capuccinocafe.pl/wp-content/themes/capucafe_wp_template/public/css/tailwind.css?deploy=$SHA" > /dev/null
+bash "$BASE/check-release.sh" "${RELEASE##*/}"
 printf '%s\n' "$PREVIOUS" > "$BASE/previous-release"
 printf '%s\n' "$SHA" > "$BASE/current-sha"
 trap - EXIT
