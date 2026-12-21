@@ -19,6 +19,8 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm run build
+      - name: SSH connection retry regressions
+        run: bash tests/deploy-ssh-test.sh
       - name: Deployment response regressions
         run: php tests/deploy-health-test.php
       - name: PHP syntax
@@ -34,15 +36,14 @@ jobs:
       name: production
       url: https://capuccinocafe.pl
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+          sparse-checkout-cone-mode: false
       - name: Fetch and build theme on production server
         env:
           SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
           SSH_KNOWN_HOSTS: ${{ secrets.PRODUCTION_SSH_KNOWN_HOSTS }}
           DEPLOY_SHA: ${{ github.sha }}
-        run: |
-          set -euo pipefail
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
-          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 capucafe@panel50.mydevil.net "deploy $DEPLOY_SHA"
+        run: bash .github/scripts/deploy-ssh.sh
