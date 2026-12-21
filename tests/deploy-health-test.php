@@ -19,3 +19,21 @@ foreach ($cases as $name => [$html, $expected]) {
     }
     echo "PASS: $name\n";
 }
+
+$release = '20261221T122856Z-' . str_repeat('a', 40);
+$other = '20261221T124856Z-' . str_repeat('a', 40);
+$marker = "<!-- capucafe-release:$release -->";
+foreach ([
+    'expected release' => [$theme . $marker, $release, true],
+    'stale response even on rebuild of same commit' => [$theme . $marker, $other, false],
+    'missing release' => [$theme, $release, false],
+    'duplicate release' => [$theme . $marker . $marker, $release, false],
+    'invalid expected release' => [$theme . '<!-- capucafe-release: -->', '', false],
+    'current release with fatal error' => [$theme . $marker . 'Fatal error', $release, false],
+] as $name => [$html, $expectedRelease, $expected]) {
+    if ((capucafe_deployment_response_errors($html, $expectedRelease) === []) !== $expected) {
+        throw new RuntimeException("FAILED: $name");
+    }
+    echo "PASS: $name\n";
+}
+require __DIR__ . '/release-directory-test.php';

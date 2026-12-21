@@ -59,7 +59,7 @@ CI instaluje zależności przez `npm ci`, kompiluje JS/SCSS i Tailwind oraz spra
 2. Sprawdza pełny SHA commita; odrzuca stare lub inne commity.
 3. Tworzy osobny katalog wydania wewnątrz katalogu domeny (zgodnie z `open_basedir`), wykonuje `npm ci`, `npm run build` i sprawdza PHP 8.2 oraz odczyt plików przy ograniczeniu ścieżek.
 4. Usuwa `node_modules` z gotowego wydania i przełącza dowiązanie aktywnego motywu.
-5. Sprawdza HTTP strony głównej, sklepu i CSS. Odrzuca również odpowiedź HTTP 200 zawierającą błąd `open_basedir`/fatal error lub bez arkusza aktywnego szablonu; przy błędzie automatycznie przywraca poprzedni motyw.
+5. Sprawdza odpowiedzi strony głównej, sklepu, Kontaktu i CSS. Błąd PHP, brak arkusza motywu lub brak potwierdzenia oczekiwanego wydania w HTML powoduje powrót do poprzedniego motywu i ponowną kontrolę przywróconego wydania.
 
 Pierwsze wdrożenie przenosi dotychczasowy katalog motywu (z historią Git i gotowymi zasobami) do prywatnej kopii zapasowej. Kolejne przełączenia dowiązania są atomowe. Baza produkcyjna, zamówienia, uploady, rdzeń i wtyczki nie są wdrażane z tego repozytorium.
 
@@ -75,12 +75,18 @@ Pierwsze wdrożenie przenosi dotychczasowy katalog motywu (z historią Git i got
 
 Sekrety GitHub Actions: `PRODUCTION_SSH_KEY` oraz `PRODUCTION_SSH_KNOWN_HOSTS`. Klucz wdrożeniowy ma wymuszone polecenie `dispatch.sh` oraz restrykcje SSH: nie udostępnia interaktywnej powłoki ani tuneli. Dostęp serwera do repozytorium korzysta z istniejącego klucza GitHub na serwerze. Klucze prywatne nie trafiają do repozytorium.
 
-Skrypty bootstrapu są instalowane poza katalogiem publicznym. Po świadomej zmianie `scripts/deploy/` zaktualizuj je ręcznie z zaufanej kopii:
+### Spójność wydania PHP
+
+Po przełączeniu dowiązania OPcache z `opcache.revalidate_path=0` może nadal ładować część plików z wcześniejszego katalogu. Na produkcji moduł MU [capucafe-release.php](scripts/deploy/capucafe-release.php) wybiera przez filtr `stylesheet_directory` fizyczny katalog wydania raz na żądanie, przed wczytaniem motywu. Publiczne adresy zasobów pozostają stałe. Poza układem katalogów produkcyjnych WordPress zachowuje swoją ścieżkę. Moduł nie wyłącza OPcache ani ograniczeń `open_basedir`.
+
+[Kontrola wydania](scripts/deploy/check-release.sh) wysyła żądania z losowym parametrem. Tylko dla takich żądań moduł dodaje w stopce komentarz z identyfikatorem wydania po sprawdzeniu `get_included_files()`. Wymaga wspólnego katalogu dla `functions.php`, `header.php`, `headers/header-shop.php` i `footer.php` oraz odrzuca pliki z innego wydania. Gdy zmieni się struktura szablonów, zaktualizuj także listę wymaganych plików i testy. Do identyfikacji służy nazwa katalogu z czasem i SHA, więc ponowna kompilacja tego samego commita też podlega kontroli.
+
+Moduł MU działa w `wp-content/mu-plugins/capucafe-release.php`. Zaufane skrypty serwerowe działają w `~/deploy/capucafe/`. Zwykłe wydanie motywu nie nadpisuje tych plików. Przy zmianach infrastruktury sprawdź wersje PHP i Bash, wykonaj prywatną kopię obecnych plików, zainstaluj sprawdzone wersje pod blokadą `deploy.lock` i wykonaj kontrolę bieżącego wydania. Zainstaluj najpierw moduł MU i walidator, następnie skrypty. Zachowaj istniejący `dispatch.sh` oraz restrykcje klucza.
 
 ```sh
-scp scripts/deploy/validate-response.php cappucinocafe:deploy/capucafe/
-scp scripts/deploy/{deploy,dispatch,rollback}.sh cappucinocafe:deploy/capucafe/
-ssh cappucinocafe 'chmod 700 ~/deploy/capucafe/*.sh ~/deploy/capucafe/validate-response.php'
+php tests/deploy-health-test.php
+for script in scripts/deploy/*.sh; do bash -n "$script" || exit 1; done
+ssh cappucinocafe 'live="$HOME/domains/capuccinocafe.pl/public_html/wp-content/themes/capucafe_wp_template"; bash ~/deploy/capucafe/check-release.sh "$(basename "$(readlink "$live")")"'
 ```
 
 Ręczne przywrócenie poprzedniej wersji:
