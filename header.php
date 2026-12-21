@@ -46,7 +46,7 @@ if ( function_exists( 'WC' ) ) {
 
 		<?php do_action('storefront_before_header'); ?>
 
-		<header id="masthead" class="w-80  min-w-80 px-5 left-0 top-0 a\ bg-gradient-to-l from-black/0 via-black/30 to-black/70 inline-flex justify-between items-center fixed z-50" role="banner" style="<?php storefront_header_styles(); ?>">
+		<header id="masthead" class="w-80 max-w-full px-5 left-0 top-0 a\ bg-gradient-to-l from-black/0 via-black/30 to-black/70 inline-flex justify-between items-center fixed z-50" role="banner" style="<?php storefront_header_styles(); ?>">
 			<?php
 			/**
 			 * Functions hooked into storefront_header action

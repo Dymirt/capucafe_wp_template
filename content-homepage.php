@@ -283,9 +283,9 @@ $featured_image = get_the_post_thumbnail_url(get_the_ID(), 'thumbnail');
 
 	<div class=" bg-[#42352F] flex max-md:flex-col-reverse max-md:h-auto max-lg:min-h-[50vh]">
 		<div class="w-1/2 max-md:w-full px-[7%] py-8  flex items-center">
-			<div class="flex flex-col gap-15">
+			<div class="flex min-w-0 flex-col gap-15">
 				<img class="h-12  w-[35%] lg:!w-40 lg:!h-16" src="<?php echo get_stylesheet_directory_uri(); ?>/resources/img/sopotski_mlyn_logo.png" />
-				<div class="max-md:text-6xl  max-lg:text-3xl text-6xl !text-white title">Restauracja <br>Sopocki Młyn </div>
+				<div class="text-[min(14vw,3.75rem)] md:text-3xl lg:text-6xl !text-white title">Restauracja <br>Sopocki Młyn </div>
 				<div class="text-[#A9957B] font-['Mulish']">Smak tradycji w sercu Sopotu!</div>
 				<a target="_blank" href="https://sopockimlyn.pl/" class="h-12 px-7 rounded  outline-1 outline-offset-[-1px] outline-stone-400 inline-flex justify-center items-center gap-2.5 hover:bg-[#A9957B] group">
 					<div class="justify-center text-white text-[11px] font-bold font-['Mulish'] uppercase leading-tight">Poznaj menu</div>
