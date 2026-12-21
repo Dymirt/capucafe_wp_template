@@ -63,6 +63,14 @@ CI instaluje zależności przez `npm ci`, kompiluje JS/SCSS i Tailwind oraz spra
 
 Pierwsze wdrożenie przenosi dotychczasowy katalog motywu (z historią Git i gotowymi zasobami) do prywatnej kopii zapasowej. Kolejne przełączenia dowiązania są atomowe. Baza produkcyjna, zamówienia, uploady, rdzeń i wtyczki nie są wdrażane z tego repozytorium.
 
+### Ponawianie połączenia SSH
+
+[Skrypt GitHub Actions](.github/scripts/deploy-ssh.sh) wykonuje maksymalnie 5 prób połączenia z limitem 60 s na próbę i przerwami 5, 10, 20 oraz 40 s. W logach widać numer próby i powód błędu. Skrypt ponawia połączenie wyłącznie po rozpoznaniu przez lokalnego klienta SSH przejściowego problemu DNS lub błędu nawiązywania połączenia TCP. Błędy kluczy, kompilacji, kontroli wydania i zerwanie trwającej sesji zatrzymują zadanie.
+
+Próby działają na tym samym runnerze. Jeśli wszystkie zakończą się komunikatem `Deployment did not start`, ponów nieudane zadanie w GitHub Actions, aby uzyskać nowy runner. Po przerwaniu rozpoczętej sesji najpierw sprawdź na serwerze `~/deploy/capucafe/deploy.log`, `~/deploy/capucafe/current-sha` oraz aktywne wydanie. Serwer mógł już wykonać polecenie.
+
+Uruchom `bash tests/deploy-ssh-test.sh`, aby przetestować scenariusze połączenia bez dostępu do produkcji i bez kluczy.
+
 ### Konfiguracja serwera
 
 - SSH: alias `cappucinocafe` na tym Macu.
