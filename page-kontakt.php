@@ -42,9 +42,19 @@ get_header(); ?>
 					</div>
 					<div data-layer="TXT" class="Txt flex-1 min-w-0 py-6 inline-flex flex-col justify-start items-start gap-4">
 						<div data-layer="Zadzwoń do nas" class="ZadzwoDoNas self-stretch justify-start text-stone-700 text-base font-bold font-['Mulish'] leading-snug">Zadzwoń do nas</div>
-						<div data-layer="Frame 114" class="Frame114 w-full max-w-[480px] flex flex-col justify-start items-start gap-4">
-							<div data-layer="Kawiarnie:           Sopot +48 511 554 610          Jastarnia +48 502 770 766" class="KawiarnieSopot48511554610Jastarnia48502770766 self-stretch justify-start"><span class="text-zinc-800 text-sm font-bold font-['Mulish'] leading-tight">Kawiarnie: </span><span class="text-zinc-800 text-sm font-normal font-['Mulish'] leading-tight">Sopot <a href="tel:+48511554610">+48 511 554 610</a> Jastarnia <a href="tel:+48502770766">+48 502 770 766</a></span></div>
-							<div data-layer="Wesela:           +48 780 127 222" class="Wesela48780127222 self-stretch justify-start"><span class="text-zinc-800 text-sm font-bold font-['Mulish'] leading-tight">Wesela: </span><span class="text-zinc-800 text-sm font-normal font-['Mulish'] leading-tight"><a href="tel:+48780127222">+48 780 127 222</a></span></div>
+						<div class="w-full flex flex-col gap-4 text-zinc-800 text-sm font-normal font-['Mulish'] leading-5">
+							<a href="tel:+48511554610" class="flex flex-col gap-1">
+								<strong class="whitespace-normal">Kawiarnia Sopot</strong>
+								<span>+48 511 554 610</span>
+							</a>
+							<a href="tel:+48502770766" class="flex flex-col gap-1">
+								<strong class="whitespace-normal">Kawiarnia Jastarnia</strong>
+								<span>+48 502 770 766</span>
+							</a>
+							<a href="tel:+48780127222" class="flex flex-col gap-1">
+								<strong class="whitespace-normal">Wesela</strong>
+								<span>+48 780 127 222</span>
+							</a>
 						</div>
 					</div>
 				</div>
